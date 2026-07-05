@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F95A72442FF9E486007B563B /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = F95A72432FF9E486007B563B /* Kingfisher */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		F95A722B2FF9E402007B563B /* Networking.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Networking.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F95A72442FF9E486007B563B /* Kingfisher in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +70,7 @@
 			);
 			name = Networking;
 			packageProductDependencies = (
+				F95A72432FF9E486007B563B /* Kingfisher */,
 			);
 			productName = Networking;
 			productReference = F95A722B2FF9E402007B563B /* Networking.app */;
@@ -94,6 +100,9 @@
 			);
 			mainGroup = F95A72222FF9E402007B563B;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F95A72422FF9E486007B563B /* XCLocalSwiftPackageReference "../../Downloads/Kingfisher-master" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F95A722C2FF9E402007B563B /* Products */;
 			projectDirPath = "";
@@ -332,6 +341,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F95A72422FF9E486007B563B /* XCLocalSwiftPackageReference "../../Downloads/Kingfisher-master" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../Downloads/Kingfisher-master";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F95A72432FF9E486007B563B /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Kingfisher;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F95A72232FF9E402007B563B /* Project object */;
 }
