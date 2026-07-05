@@ -58,7 +58,7 @@ import Foundation
 
 struct APIRequest<Response: Decodable> {
 	let method: HTTPMethod
-	let path: String
+	let path: APIRoute
 	var queryItems: [URLQueryItem]
 	var headers: [String: String]
 	var body: Data?
@@ -66,7 +66,7 @@ struct APIRequest<Response: Decodable> {
 	// for GET or DELETE
 	init(
 		method: HTTPMethod,
-		path: String,
+		path: APIRoute,
 		queryItems: [URLQueryItem] = [],
 		headers: [String : String],
 		body: Data? = nil
@@ -81,7 +81,7 @@ struct APIRequest<Response: Decodable> {
 	// for UPDATE or CREATE
 	init<Body: Encodable>(
 		method: HTTPMethod,
-		path: String,
+		path: APIRoute,
 		queryItems: [URLQueryItem] = [],
 		headers: [String : String],
 		encoder: JSONEncoder = JSONEncoder(),
@@ -104,7 +104,7 @@ struct APIRequest<Response: Decodable> {
 	func makeURLRequest(baseURL: URL, defaultHeaders: [String: String] = [:]) throws -> URLRequest {
 		// 创建可以修改的URLComponents: 根据URL进行解析，
 		guard var urlComponents = URLComponents(
-			url: baseURL.appendingPathComponent(self.path),
+			url: baseURL.appendingPathComponent(self.path.path),
 			resolvingAgainstBaseURL: true
 		) else {
 			throw URLError(.badURL)

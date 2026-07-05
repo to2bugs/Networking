@@ -18,14 +18,18 @@ struct ProductService: ProductServiceProtocol {
 	private let baseURL: URL = URL(string: "https://api.escuelajs.co/api/v1")!
 	
 	func fetchProducts() async throws -> [Product] {
-		let apiRequest = APIRequest<[Product]>(method: .get, path: "products", headers: [:])
+		let apiRequest = APIRequest<[Product]>(
+			method: .get,
+			path: .products(.list),
+			headers: [:]
+		)
 		return try await execute(apiRequest)
 	}
 	
 	func createProduct(_ payload: CreateProductPayload) async throws -> Product {
 		let apiRequest = try APIRequest<Product>(
 			method: .post,
-			path: "products",
+			path: .products(.list),
 			headers: [:],
 			body: payload
 		)
@@ -35,7 +39,7 @@ struct ProductService: ProductServiceProtocol {
 	func updateProduct(_ id: Int, with payload: UpdateProductPayload) async throws -> Product {
 		let apiRequest = try APIRequest<Product>(
 			method: .put,
-			path: "products\(id)",
+			path: .products(.byID(id)),
 			headers: [:],
 			body: payload
 		)
@@ -43,7 +47,11 @@ struct ProductService: ProductServiceProtocol {
 	}
 
 	func deleteProduct(_ id: Int) async throws -> Bool {
-		let apiRequest = APIRequest<Bool>(method: .delete, path: "products\(id)", headers: [:])
+		let apiRequest = APIRequest<Bool>(
+			method: .delete,
+			path: .products(.byID(id)),
+			headers: [:]
+		)
 		return try await execute(apiRequest)
 	}
 	
