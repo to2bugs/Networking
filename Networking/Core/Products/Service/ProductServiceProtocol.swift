@@ -15,74 +15,41 @@ protocol ProductServiceProtocol {
 }
 
 struct ProductService: ProductServiceProtocol {
-	private let baseURL: URL = URL(string: "https://api.escuelajs.co/api/v1/products")!
+	private let baseURL: URL = URL(string: "https://api.escuelajs.co/api/v1")!
 	
 	func fetchProducts() async throws -> [Product] {
-		let (data, response) = try await URLSession.shared.data(from: baseURL)
-		
-		guard let httpResponse = response as? HTTPURLResponse else {
-			throw URLError(.badServerResponse)
-		}
-		guard 200...299 ~= httpResponse.statusCode else {
-			throw URLError(.badServerResponse)
-		}
-		
-		return try JSONDecoder().decode([Product].self, from: data)
+		let apiRequest = APIRequest<[Product]>(method: .get, path: "products", headers: [:])
+		return try await execute(apiRequest)
 	}
 	
 	func createProduct(_ payload: CreateProductPayload) async throws -> Product {
-		var request = URLRequest(url: baseURL)
-		request.httpMethod = "POST"
-		
-		let body = try JSONEncoder().encode(payload)
-		request.httpBody = body
-		request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-		
-		/// 通用操作
-		let (data, response) = try await URLSession.shared.data(for: request)
-		
-		guard let httpResponse = response as? HTTPURLResponse else {
-			throw URLError(.badServerResponse)
-		}
-		guard 200...299 ~= httpResponse.statusCode else {
-			let bodyString = String(data: data, encoding: .utf8) ?? "<non-UTF8 body>"
-			print("Create failed: \(httpResponse.statusCode) - \(bodyString)")
-			throw URLError(.badServerResponse)
-		}
-		
-		return try JSONDecoder().decode(Product.self, from: data)
+		let apiRequest = try APIRequest<Product>(
+			method: .post,
+			path: "products",
+			headers: [:],
+			body: payload
+		)
+		return try await execute(apiRequest)
 	}
 	
 	func updateProduct(_ id: Int, with payload: UpdateProductPayload) async throws -> Product {
-		let baseURL: URL = URL(string: "https://api.escuelajs.co/api/v1/products/\(id)")!
-		var request = URLRequest(url: baseURL)
-		request.httpMethod = "PUT"
-		
-		let body = try JSONEncoder().encode(payload)
-		request.httpBody = body
-		request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-		
-		/// 通用操作
-		let (data, response) = try await URLSession.shared.data(for: request)
-		
-		guard let httpResponse = response as? HTTPURLResponse else {
-			throw URLError(.badServerResponse)
-		}
-		guard 200...299 ~= httpResponse.statusCode else {
-			let bodyString = String(data: data, encoding: .utf8) ?? "<non-UTF8 body>"
-			print("Update failed: \(httpResponse.statusCode) - \(bodyString)")
-			throw URLError(.badServerResponse)
-		}
-		
-		return try JSONDecoder().decode(Product.self, from: data)
+		let apiRequest = try APIRequest<Product>(
+			method: .put,
+			path: "products\(id)",
+			headers: [:],
+			body: payload
+		)
+		return try await execute(apiRequest)
 	}
 
 	func deleteProduct(_ id: Int) async throws -> Bool {
-		let baseURL: URL = URL(string: "https://api.escuelajs.co/api/v1/products/\(id)")!
-		var request = URLRequest(url: baseURL)
-		request.httpMethod = "DELETE"
-		
-		/// 通用操作
+		let apiRequest = APIRequest<Bool>(method: .delete, path: "products\(id)", headers: [:])
+		return try await execute(apiRequest)
+	}
+	
+	/// 请求的通用操作
+	func execute<Response: Decodable>(_ apiRequest: APIRequest<Response>) async throws -> Response {
+		let request = try apiRequest.makeURLRequest(baseURL: baseURL)
 		let (data, response) = try await URLSession.shared.data(for: request)
 		
 		guard let httpResponse = response as? HTTPURLResponse else {
@@ -94,7 +61,7 @@ struct ProductService: ProductServiceProtocol {
 			throw URLError(.badServerResponse)
 		}
 		
-		return true
+		return try JSONDecoder().decode(Response.self, from: data)
 	}
 }
 
