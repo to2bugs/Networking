@@ -16,6 +16,11 @@ protocol ProductServiceProtocol {
 
 struct ProductService: ProductServiceProtocol {
 	private let baseURL: URL = URL(string: "https://api.escuelajs.co/api/v1")!
+	private let apiClient: APIClient
+	
+	init() {
+		self.apiClient = APIClient(baseURL: baseURL)
+	}
 	
 	func fetchProducts() async throws -> [Product] {
 		let apiRequest = APIRequest<[Product]>(
@@ -23,7 +28,8 @@ struct ProductService: ProductServiceProtocol {
 			path: .products(.list),
 			headers: [:]
 		)
-		return try await execute(apiRequest)
+		
+		return try await apiClient.execute(apiRequest)
 	}
 	
 	func createProduct(_ payload: CreateProductPayload) async throws -> Product {
@@ -33,7 +39,8 @@ struct ProductService: ProductServiceProtocol {
 			headers: [:],
 			body: payload
 		)
-		return try await execute(apiRequest)
+		
+		return try await apiClient.execute(apiRequest)
 	}
 	
 	func updateProduct(_ id: Int, with payload: UpdateProductPayload) async throws -> Product {
@@ -43,7 +50,8 @@ struct ProductService: ProductServiceProtocol {
 			headers: [:],
 			body: payload
 		)
-		return try await execute(apiRequest)
+		
+		return try await apiClient.execute(apiRequest)
 	}
 
 	func deleteProduct(_ id: Int) async throws -> Bool {
@@ -52,25 +60,11 @@ struct ProductService: ProductServiceProtocol {
 			path: .products(.byID(id)),
 			headers: [:]
 		)
-		return try await execute(apiRequest)
+		
+		return try await apiClient.execute(apiRequest)
 	}
 	
-	/// 请求的通用操作
-	func execute<Response: Decodable>(_ apiRequest: APIRequest<Response>) async throws -> Response {
-		let request = try apiRequest.makeURLRequest(baseURL: baseURL)
-		let (data, response) = try await URLSession.shared.data(for: request)
-		
-		guard let httpResponse = response as? HTTPURLResponse else {
-			throw URLError(.badServerResponse)
-		}
-		guard 200...299 ~= httpResponse.statusCode else {
-			let bodyString = String(data: data, encoding: .utf8) ?? "<non-UTF8 body>"
-			print("Update failed: \(httpResponse.statusCode) - \(bodyString)")
-			throw URLError(.badServerResponse)
-		}
-		
-		return try JSONDecoder().decode(Response.self, from: data)
-	}
+	
 }
 
 struct MockProductService: ProductServiceProtocol {
