@@ -3,7 +3,7 @@
 //  Networking
 //
 //  Created by to2bage zero on 2026/7/6.
-//
+// 可能需要配置URLSession和JSONDecoder，所以独立出来
 
 import Foundation
 
