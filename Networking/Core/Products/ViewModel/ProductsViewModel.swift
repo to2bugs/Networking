@@ -8,7 +8,7 @@
 import Foundation
 
 @Observable
-final class ProductsViewModel {
+final class ProductsViewModel: @MainActor ListMutating {
 	// var products: [Product] = []
 	var loadingState: LoadingState<[Product]> = .idle
 	private let service: ProductServiceProtocol
@@ -33,7 +33,7 @@ final class ProductsViewModel {
 			let newProduct = try await service.createProduct(payload)
 			print("New Product: \(newProduct)")
 			///
-			insertOrStartProduct(with: newProduct)
+			insertOrStartItem(with: newProduct)
 		} catch {
 			print("DEBUG: Failed to create product with error: \(error)")
 		}
@@ -47,7 +47,7 @@ final class ProductsViewModel {
 			)
 			print("Updated Product: \(updatedProduct)")
 			///
-			replaceProductIfLoaded(with: updatedProduct)
+			replaceItemIfLoaded(with: updatedProduct)
 		} catch {
 			print("DEBUG: Failed to update product with error: \(error)")
 		}
@@ -57,7 +57,7 @@ final class ProductsViewModel {
 		do {
 			let result = try await service.deleteProduct(id)
 			print("Delete Product with ID = \(id)")
-			deleteProductIfLoaded(id: id)
+			deleteItemIfLoaded(id: id)
 		} catch {
 			print("DEBUG: Failed to delete product with error: \(error)")
 		}
@@ -65,36 +65,36 @@ final class ProductsViewModel {
 	
 	///  辅助函数
 	
-	private func insertOrStartProduct(with product: Product) {
-		switch loadingState {
-			case .loaded(var products):
-				products.insert(product, at: 0)
-				loadingState = .loaded(products)
-			default:
-				loadingState = .loaded([product]) //其他态，比如错误态，就生成一个product在页面显示
-		}
-	}
-	
-	private func replaceProductIfLoaded(with product: Product) {
-		guard case .loaded(var products) = loadingState else {
-			return
-		}
-		guard let index = products.firstIndex(where: { $0.id == product.id }) else {
-			return
-		}
-		
-		products[index] = product
-		loadingState = .loaded(products)
-	}
-	
-	private func deleteProductIfLoaded(id: Int) {
-		guard case .loaded(var products) = loadingState else {
-			return
-		}
-		guard let index = products.firstIndex(where: { $0.id == id }) else {
-			return
-		}
-		products.remove(at: index)
-		loadingState = .loaded(products)
-	}
+//	private func insertOrStartProduct(with product: Product) {
+//		switch loadingState {
+//			case .loaded(var products):
+//				products.insert(product, at: 0)
+//				loadingState = .loaded(products)
+//			default:
+//				loadingState = .loaded([product]) //其他态，比如错误态，就生成一个product在页面显示
+//		}
+//	}
+//	
+//	private func replaceProductIfLoaded(with product: Product) {
+//		guard case .loaded(var products) = loadingState else {
+//			return
+//		}
+//		guard let index = products.firstIndex(where: { $0.id == product.id }) else {
+//			return
+//		}
+//		
+//		products[index] = product
+//		loadingState = .loaded(products)
+//	}
+//	
+//	private func deleteProductIfLoaded(id: Int) {
+//		guard case .loaded(var products) = loadingState else {
+//			return
+//		}
+//		guard let index = products.firstIndex(where: { $0.id == id }) else {
+//			return
+//		}
+//		products.remove(at: index)
+//		loadingState = .loaded(products)
+//	}
 }
