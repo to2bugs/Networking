@@ -23,6 +23,9 @@ struct ProductFormView: View {
 	@State private var validationMessage: String? // 错误校验信息
 	@State private var hasPopulatedFromIntent = false
 	
+	@State private var isShowingMutationErrorAlert = false
+	@State private var mutationErrorMessage = ""
+	
     var body: some View {
 		NavigationStack {
 			Form {
@@ -55,6 +58,18 @@ struct ProductFormView: View {
 					}
 				}
 			}
+			.alert(
+				"Couldn't Save Product",
+				isPresented: $isShowingMutationErrorAlert,
+				actions: {
+					Button("OK") {
+						viewModel.resetMutationState()
+					}
+				},
+				message: {
+					Text(mutationErrorMessage)
+				}
+			)
 			.interactiveDismissDisabled(isSubmitting)
 			.onAppear {
 				populateFormIfNeeded()
@@ -74,8 +89,12 @@ struct ProductFormView: View {
 							await submit()
 						}
 					} label: {
-						HStack(spacing: 0) {
-							Text(intent.submitTitle)
+						ZStack {
+							if isSavingCurrentIntent {
+								ProgressView()
+							} else {
+								Text(intent.submitTitle)
+							}
 						}
 					}
 					.disabled(isSubmitting)
@@ -117,7 +136,7 @@ struct ProductFormView: View {
 		switch intent {
 			case .create:
 				// CREATE
-				print("CREATE PRODUCT")
+				// print("CREATE PRODUCT")
 				let payload = CreateProductPayload(
 					title: title,
 					price: parsedPrice,
@@ -126,16 +145,41 @@ struct ProductFormView: View {
 					images: [imageURL]
 				)
 				await viewModel.createProduct(payload)
+				
+				switch viewModel.mutationState {
+					case .succeeded(let operation):
+						guard operation == .create else { return }
+						dismiss()
+					case .failed(let operation, let errorMessage):
+						mutationErrorMessage = errorMessage
+						isShowingMutationErrorAlert = true
+					default:
+						break
+				}
+				viewModel.resetMutationState()
+				
 			case .update(let product):
 				// UPDATE
-				print("UPDATE PRODUCT \(product.id)")
+				// print("UPDATE PRODUCT \(product.id)")
 				let payload = UpdateProductPayload(
 					title: title,
 					price: parsedPrice
 				)
 				await viewModel.updateProduct(product.id, with: payload)
+				
+				switch viewModel.mutationState {
+					case .succeeded(let operation):
+						guard operation == .update else { return }
+						dismiss()
+					case .failed(let operation, let errorMessage):
+						mutationErrorMessage = errorMessage
+						isShowingMutationErrorAlert = true
+					default:
+						break
+				}
+				viewModel.resetMutationState()
 		}
-		dismiss()
+		
 	}
 	
 	// 如果intent是UPDATE，进行相应的赋值操作，即进行Form表格的填充操作
@@ -152,6 +196,22 @@ struct ProductFormView: View {
 		self.productDescription = product.description
 		self.categoryId = String(product.category?.id ?? 1)
 		self.imageURL = product.images.first ?? "https://placehold.co/600x400"
+	}
+	
+	var expectedMutationOperation: MutationOperation {
+		switch intent {
+			case .create:
+				return .create
+			case .update(let product):
+				return .update
+		}
+	}
+	
+	private var isSavingCurrentIntent: Bool {
+		guard case .inProgress(let operation) = viewModel.mutationState else {
+			return false
+		}
+		return operation == expectedMutationOperation
 	}
 }
 

@@ -9,14 +9,15 @@ import Foundation
 
 @Observable
 final class ProductsViewModel: @MainActor ListMutating {
-	// var products: [Product] = []
 	var loadingState: LoadingState<[Product]> = .idle
+	var mutationState: MutationState = .idle
+	
 	private let service: ProductServiceProtocol
 	
 	init(service: ProductServiceProtocol)  {
 		self.service = service
 	}
-    
+     
     func loadProducts() async {
 		loadingState = .loading
 		do {
@@ -29,17 +30,21 @@ final class ProductsViewModel: @MainActor ListMutating {
     }
 	
 	func createProduct(_ payload: CreateProductPayload) async {
+		mutationState = .inProgress(.create)
 		do {
 			let newProduct = try await service.createProduct(payload)
 			print("New Product: \(newProduct)")
 			///
 			insertOrStartItem(with: newProduct)
+			mutationState = .succeeded(.create)
 		} catch {
-			print("DEBUG: Failed to create product with error: \(error)")
+			// print("DEBUG: Failed to create product with error: \(error)")
+			mutationState = .failed(.create, error.localizedDescription)
 		}
 	}
 	
 	func updateProduct(_ id: Int, with payload: UpdateProductPayload) async {
+		mutationState = .inProgress(.update)
 		do {
 			let updatedProduct = try await service.updateProduct(
 				id,
@@ -48,22 +53,31 @@ final class ProductsViewModel: @MainActor ListMutating {
 			print("Updated Product: \(updatedProduct)")
 			///
 			replaceItemIfLoaded(with: updatedProduct)
+			mutationState = .succeeded(.update)
 		} catch {
-			print("DEBUG: Failed to update product with error: \(error)")
+			// print("DEBUG: Failed to update product with error: \(error)")
+			mutationState = .failed(.update, error.localizedDescription)
 		}
 	}
 	
 	func deleteProduct(_ id: Int) async {
+		mutationState = .inProgress(.delete)
 		do {
-			let result = try await service.deleteProduct(id)
+			let _ = try await service.deleteProduct(id)
 			print("Delete Product with ID = \(id)")
 			deleteItemIfLoaded(id: id)
+			mutationState = .succeeded(.delete)
 		} catch {
-			print("DEBUG: Failed to delete product with error: \(error)")
+			// print("DEBUG: Failed to delete product with error: \(error)")
+			mutationState = .failed(.delete, error.localizedDescription)
 		}
 	}
 	
 	///  辅助函数
+	
+	func resetMutationState() {
+		mutationState = .idle
+	}
 	
 //	private func insertOrStartProduct(with product: Product) {
 //		switch loadingState {
